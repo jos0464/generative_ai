@@ -1,0 +1,48 @@
+{% extends 'ml/base.html' %}
+{% load widget_tweaks %}
+
+{% block title %}Résultats modèle - {{ dataset.name }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Résultats pour le dataset : {{ dataset.name }}</h2>
+    <p>Type de modèle : {{ model_type|title }}</p>
+
+    <!-- Affichage des métriques -->
+    <div class="mt-3">
+        {% if model_type == 'regression' %}
+            <p><b>R² :</b> {{ metrics.r2|floatformat:3 }}</p>
+            <p><b>MSE :</b> {{ metrics.mse|floatformat:3 }}</p>
+            <p><b>MAE :</b> {{ metrics.mae|floatformat:3 }}</p>
+        {% else %}
+            <p><b>Accuracy :</b> {{ metrics.accuracy|floatformat:3 }}</p>
+        {% endif %}
+    </div>
+
+    <!-- Importance des features -->
+    {% if feature_importances %}
+        <h5 class="mt-3">Importance des features :</h5>
+        <ul>
+            {% for col, val in feature_importances.items %}
+                <li>{{ col }} : {{ val|floatformat:3 }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    <!-- Avertissement si modèle sous-performant -->
+    {% if not model_ok %}
+        <div class="alert alert-warning mt-3">
+            <b>Qualité du modèle :</b> Le modèle n'est pas assez performant pour être sauvegardé.
+        </div>
+    {% else %}
+        <div class="alert alert-success mt-3">
+            <b>Qualité du modèle :</b> Le modèle est performant.
+        </div>
+    {% endif %}
+
+    <!-- Bouton retour pour entraîner un nouveau modèle -->
+    <a href="{% url 'train_model' %}?dataset_id={{ dataset.id }}" class="btn btn-primary mt-3">
+        Ré-entraîner un modèle
+    </a>
+</div>
+{% endblock %}

@@ -1,0 +1,134 @@
+{% extends 'ml/base.html' %}
+{% load widget_tweaks %}
+
+{% block title %}Entraîner modèle - {{ dataset.name }}{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+    <h2 class="mb-3">Entraîner un modèle - {{ dataset.name }}</h2>
+
+<form method="post">
+    {% csrf_token %}
+    {{ form.dataset_id }}
+
+    <!-- Colonne cible -->
+    <div class="mb-3">
+        <label for="{{ form.target_column.id_for_label }}" class="form-label">{{ form.target_column.label }}</label>
+        {% render_field form.target_column class="form-control" %}
+        {% if form.target_column.help_text %}
+            <small class="form-text text-muted">{{ form.target_column.help_text }}</small>
+        {% endif %}
+        {% for error in form.target_column.errors %}
+            <div class="text-danger">{{ error }}</div>
+        {% endfor %}
+    </div>
+
+    <!-- Colonnes/features avec cases à cocher -->
+    <div class="mb-3">
+        <label class="form-label">{{ form.feature_columns.label }}</label>
+        <div class="form-check">
+            {% for checkbox in form.feature_columns %}
+                <div class="form-check">
+                    {{ checkbox.tag }}
+                    <label class="form-check-label" for="{{ checkbox.id_for_label }}">
+                        {{ checkbox.choice_label }}
+                    </label>
+                </div>
+            {% endfor %}
+        </div>
+        {% if form.feature_columns.help_text %}
+            <small class="form-text text-muted">{{ form.feature_columns.help_text }}</small>
+        {% endif %}
+        {% for error in form.feature_columns.errors %}
+            <div class="text-danger">{{ error }}</div>
+        {% endfor %}
+    </div>
+
+    <!-- Algorithme -->
+    <div class="mb-3">
+        <label for="{{ form.algorithm.id_for_label }}" class="form-label">{{ form.algorithm.label }}</label>
+        {% render_field form.algorithm class="form-select" %}
+    </div>
+
+    <!-- Paramètres supplémentaires -->
+    <div class="row g-3">
+        <div class="col-md-4">
+            <label class="form-label">{{ form.hyper_search.label }}</label>
+            {% render_field form.hyper_search class="form-select" %}
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">{{ form.cv.label }}</label>
+            {% render_field form.cv class="form-select" %}
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">{{ form.imputation_strategy.label }}</label>
+            {% render_field form.imputation_strategy class="form-select" %}
+        </div>
+    </div>
+
+    <div class="row g-3 mt-2">
+        <div class="col-md-4">
+            <label class="form-label">{{ form.scaling.label }}</label>
+            {% render_field form.scaling class="form-select" %}
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">{{ form.feature_selection.label }}</label>
+            {% render_field form.feature_selection class="form-select" %}
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">{{ form.kbest_k.label }}</label>
+            {% render_field form.kbest_k class="form-control" %}
+        </div>
+    </div>
+
+    <!-- Checkbox pour sauvegarde -->
+    <div class="mb-3 form-check mt-3">
+        {{ form.save_model }}
+        <label class="form-check-label" for="{{ form.save_model.id_for_label }}">
+            Sauvegarder le modèle si performant
+        </label>
+    </div>
+
+    <button type="submit" class="btn btn-success mt-2">Entraîner</button>
+</form>
+
+{% if has_model %}
+    <hr class="my-4">
+    <div class="alert alert-info">
+        <h4>Modèle entraîné</h4>
+        <p><b>Type :</b> {{ model_type|title }}</p>
+
+        {% if model_type == 'regression' %}
+            <p><b>R² :</b> {{ metrics.r2|floatformat:3 }} &nbsp; | &nbsp;
+               <b>MSE :</b> {{ metrics.mse|floatformat:3 }} &nbsp; | &nbsp;
+               <b>MAE :</b> {{ metrics.mae|floatformat:3 }}</p>
+        {% else %}
+            <p><b>Accuracy :</b> {{ metrics.accuracy|floatformat:3 }}</p>
+            <h5>Rapport classification :</h5>
+            <pre>{{ metrics.classification_report|safe }}</pre>
+        {% endif %}
+
+        {% if feature_importances %}
+            <h5>Importances des features :</h5>
+            <ul>
+                {% for idx, val in feature_importances|dictsort:"0" %}
+                    <li>{{ idx }} : {{ val|floatformat:3 }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        {% if save_model_choice %}
+            <div class="alert alert-success mt-2">
+                Le modèle a été sauvegardé avec succès.
+            </div>
+        {% endif %}
+
+        <a href="{% url 'use_model' dataset.id %}" class="btn btn-outline-success mt-2">Utiliser ce modèle</a>
+    </div>
+{% endif %}
+
+<a href="{% url 'view_dataset' dataset.id %}" class="btn btn-secondary mt-3">Retour au dataset</a>
+
+</div>
+{% endblock %}

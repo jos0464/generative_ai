@@ -1,0 +1,31 @@
+{% extends 'ml/base.html' %}
+{% load widget_tweaks %}
+
+{% block title %}Dataset - {{ dataset.name }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-3">Dataset : {{ dataset.name }}</h2>
+
+    <h4>Preview (10 premières lignes)</h4>
+    <div class="table-responsive mb-3">
+        {{ table_html|safe }}
+    </div>
+
+    <h4>Statistiques globales</h4>
+    <div class="table-responsive mb-3">
+        {{ stats_html|safe }}
+    </div>
+
+    {% if stats_summary_html %}
+    <h4>Stats détaillées (moyenne, écart-type, min, max)</h4>
+    <div class="table-responsive mb-3">
+        {{ stats_summary_html|safe }}
+    </div>
+    {% endif %}
+
+    <a href="{% url 'dataset_list' %}" class="btn btn-secondary mt-3">Retour à la liste des datasets</a>
+    <a href="{% url 'clean_dataset' dataset.id %}" class="btn btn-warning mt-3">Nettoyer ce dataset</a>
+    <a href="{% url 'plot_dataset' dataset.id %}" class="btn btn-info mt-3">Graphiques</a>
+</div>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends 'ml/base.html' %}
+{% load widget_tweaks %}
+{% load ml_tags %}
+
+{% block title %}Liste des datasets{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <h2 class="mb-3">Liste des datasets</h2>
+
+    <a href="{% url 'upload_dataset' %}" class="btn btn-success mb-3">Uploader un dataset</a>
+
+    <div class="table-responsive">
+        <table class="table table-striped table-bordered align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>ID</th>
+                    <th>Nom</th>
+                    <th>Actions</th>
+                    <th>Fichier modèle (debug)</th>  {# Optionnel, debug temporaire #}
+                </tr>
+            </thead>
+            <tbody>
+                {% for dataset in datasets %}
+                <tr>
+                    <td>{{ dataset.id }}</td>
+                    <td>{{ dataset.name }}</td>
+                    <td>
+                        <div class="d-flex flex-wrap gap-1">
+                            <a href="{% url 'view_dataset' dataset.id %}" class="btn btn-primary btn-sm">Voir</a>
+                            <a href="{% url 'clean_dataset' dataset.id %}" class="btn btn-warning btn-sm">Nettoyer</a>
+                            <a href="{% url 'plot_dataset' dataset.id %}" class="btn btn-info btn-sm">Graphique</a>
+                            <a href="{% url 'train_model' %}?dataset_id={{ dataset.id }}" class="btn btn-success btn-sm">Entraîner</a>
+                            <a href="{% url 'create_test_csv' dataset.id %}" class="btn btn-warning btn-sm">
+                                Créer CSV de test
+                            </a>
+                            <a href="{% url 'delete_dataset' dataset.id %}" class="btn btn-danger btn-sm"
+                               onclick="return confirm('Voulez-vous vraiment supprimer ce dataset ?');">
+                                Supprimer
+                            </a>
+
+                            {% if dataset.model_file and dataset.model_file.url|file_exists %}
+                            <a href="{% url 'use_model' dataset.id %}" class="btn btn-outline-success btn-sm">
+                                Utiliser le modèle
+                            </a>
+                            {% endif %}
+                        </div>
+                    </td>
+
+                    <td style="font-size: 14px;">
+                        {% if dataset.model_file %}
+                            <b>{{ dataset.model_file.url }}</b> →
+                            <span style="color: {% if dataset.model_file.url|file_exists %}green{% else %}red{% endif %}">
+                                {{ dataset.model_file.url|file_exists }}
+                            </span>
+                        {% else %}
+                            Aucun modèle
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="text-center">Pas de datasets pour l’instant.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+{% endblock %}

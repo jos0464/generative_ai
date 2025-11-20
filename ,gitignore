@@ -1,0 +1,71 @@
+# ============================
+# Python
+# ============================
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.pdb
+*.so
+
+# Virtual env
+.env
+.venv/
+venv/
+ENV/
+env/
+
+# ============================
+# Django
+# ============================
+*.log
+*.pot
+*.pyc
+
+# Django stuff:
+staticfiles/
+media/
+*.sqlite3
+db.sqlite3
+
+# ============================
+# Machine Learning / Data
+# ============================
+*.csv
+*.tsv
+*.parquet
+*.pickle
+*.pkl
+*.joblib
+*.h5
+*.hdf5
+*.ckpt
+*.pth
+*.pt
+*.npz
+*.npy
+*.onnx
+
+# Jupyter
+.ipynb_checkpoints
+
+# ============================
+# PyCharm / IDE
+# ============================
+.idea/
+.vscode/
+*.iml
+
+# ============================
+# OS files
+# ============================
+.DS_Store
+Thumbs.db
+
+# ============================
+# Build / dist
+# ============================
+build/
+dist/
+*.egg-info/
+.eggs/

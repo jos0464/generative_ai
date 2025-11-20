@@ -1,0 +1,52 @@
+{% extends 'ml/base.html' %}
+
+{% block title %}Dataset nettoyé : {{ dataset.name }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <h2>Dataset nettoyé : {{ dataset.name }}</h2>
+
+    <!-- Preview -->
+    <h3 class="mt-4">Preview (10 premières lignes)</h3>
+    <div class="table-responsive">
+        {{ table_html|safe }}
+    </div>
+
+    <!-- Statistiques globales -->
+    <h3 class="mt-4">Statistiques globales</h3>
+    <div class="table-responsive">
+        {{ stats_html|safe }}
+    </div>
+
+    <!-- Statistiques détaillées -->
+    {% if stats_summary_html %}
+    <h3 class="mt-4">Stats détaillées (moyenne, écart-type, min, max)</h3>
+    <div class="table-responsive">
+        {{ stats_summary_html|safe }}
+    </div>
+    {% endif %}
+
+    <!-- Plots -->
+    {% if plot_files %}
+    <h3 class="mt-4">Histogrammes colonnes numériques</h3>
+    <div class="row">
+        {% for plot in plot_files %}
+        <div class="col-md-6 mb-3">
+            <img src="{{ plot }}" class="img-fluid border rounded" alt="Graphique {{ forloop.counter }}">
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Fichier nettoyé -->
+    <p class="mt-4">Fichier nettoyé : <a href="{{ cleaned_file }}" class="btn btn-primary">Télécharger</a></p>
+
+    <!-- Boutons de navigation -->
+    <div class="mt-3">
+        <a href="{% url 'view_dataset' dataset.id %}" class="btn btn-secondary">Retour au dataset</a>
+        <a href="{% url 'dataset_list' %}" class="btn btn-secondary">Retour à la liste</a>
+    </div>
+
+</div>
+{% endblock %}

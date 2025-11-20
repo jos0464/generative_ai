@@ -1,0 +1,16 @@
+{% extends 'ml/base.html' %}
+
+{% block title %}Graphique - {{ dataset.name }}{% endblock %}
+
+{% block content %}
+<h2>Graphiques du dataset : {{ dataset.name }}</h2>
+
+{% if plot_file %}
+    <img src="{{ plot_file }}" class="img-fluid" alt="Graphique">
+{% else %}
+    <p>Aucune colonne numérique pour générer un graphique.</p>
+{% endif %}
+
+<a href="{% url 'view_dataset' dataset.id %}" class="btn btn-secondary mt-3">Retour au dataset</a>
+<a href="{% url 'dataset_list' %}" class="btn btn-secondary mt-3">Retour à la liste</a>
+{% endblock %}

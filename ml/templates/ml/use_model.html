@@ -1,0 +1,53 @@
+{% extends 'ml/base.html' %}
+{% load widget_tweaks %}
+
+{% block title %}Utiliser le modèle - {{ dataset.name }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-3">Utiliser le modèle - {{ dataset.name }}</h2>
+
+    {% if error_message %}
+        <div class="alert alert-danger">{{ error_message }}</div>
+    {% endif %}
+    {% if warning_message %}
+        <div class="alert alert-warning">{{ warning_message }}</div>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="mb-3">
+            <label for="csv_file" class="form-label">Uploader un fichier CSV</label>
+            {{ form.csv_file|add_class:"form-control" }}
+        </div>
+        <p>Fichier de test utilisé par le modèle :</p>
+<p>{{ dataset.test_csv_file }}</p>
+
+
+<!--        <p>Colonnes attendues par le modèle :</p>-->
+<!--        <ul>-->
+<!--            {% for col in expected_columns %}-->
+<!--            <li>{{ col }}</li>-->
+<!--            {% endfor %}-->
+<!--        </ul>-->
+        <button type="submit" class="btn btn-primary">Prédire</button>
+    </form>
+
+    {% if df_html %}
+    <hr class="my-4">
+    <h4>Résultats des prédictions</h4>
+
+    <div class="table-responsive mb-3">
+        {{ df_html|safe }}
+    </div>
+
+    {% if chart %}
+    <h5>Histogramme des prédictions</h5>
+    <img src="data:image/png;base64,{{ chart }}" class="img-fluid mb-3" alt="Histogramme">
+    {% endif %}
+    {% endif %}
+
+    <a href="{% url 'dataset_list' %}" class="btn btn-secondary mt-3">Retour à la liste des datasets</a>
+    <a href="{% url 'view_dataset' dataset.id %}" class="btn btn-secondary mt-3">Retour au dataset</a>
+</div>
+{% endblock %}
